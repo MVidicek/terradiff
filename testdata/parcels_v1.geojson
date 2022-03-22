@@ -1,0 +1,105 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parcel-001",
+        "owner": "Marko Horvat",
+        "area_sqm": 1250.5,
+        "zoning": "residential",
+        "year_built": 1985
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [15.9650, 45.8120],
+          [15.9670, 45.8120],
+          [15.9670, 45.8135],
+          [15.9650, 45.8135],
+          [15.9650, 45.8120]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parcel-002",
+        "owner": "Ana Kovac",
+        "area_sqm": 980.0,
+        "zoning": "commercial",
+        "year_built": 2001
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [15.9680, 45.8120],
+          [15.9700, 45.8120],
+          [15.9700, 45.8132],
+          [15.9680, 45.8132],
+          [15.9680, 45.8120]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parcel-003",
+        "owner": "Ivan Babic",
+        "area_sqm": 2100.3,
+        "zoning": "agricultural",
+        "year_built": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [15.9710, 45.8140],
+          [15.9740, 45.8140],
+          [15.9740, 45.8158],
+          [15.9710, 45.8158],
+          [15.9710, 45.8140]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parcel-004",
+        "owner": "Petra Juric",
+        "area_sqm": 750.8,
+        "zoning": "residential",
+        "year_built": 1972
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [15.9650, 45.8145],
+          [15.9665, 45.8145],
+          [15.9665, 45.8155],
+          [15.9650, 45.8155],
+          [15.9650, 45.8145]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parcel-005",
+        "owner": "Tomislav Novak",
+        "area_sqm": 1580.2,
+        "zoning": "mixed-use",
+        "year_built": 2015
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [15.9690, 45.8150],
+          [15.9715, 45.8150],
+          [15.9715, 45.8165],
+          [15.9690, 45.8165],
+          [15.9690, 45.8150]
+        ]]
+      }
+    }
+  ]
+}
