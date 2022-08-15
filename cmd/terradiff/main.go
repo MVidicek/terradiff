@@ -81,7 +81,18 @@ func diffCmd() *cobra.Command {
 				return err
 			}
 
-			return formatter.Write(result, os.Stdout)
+			var w *os.File
+			if outputFile != "" {
+				w, err = os.Create(outputFile)
+				if err != nil {
+					return fmt.Errorf("creating output file: %w", err)
+				}
+				defer w.Close()
+			} else {
+				w = os.Stdout
+			}
+
+			return formatter.Write(result, w)
 		},
 	}
 
