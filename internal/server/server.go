@@ -89,8 +89,7 @@ func (s *Server) handleDiffGeoJSON(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		var feat *diff.FeatureChange
-		feat = &ch
+		feat := &ch
 
 		var geomType string
 		var coords interface{}
