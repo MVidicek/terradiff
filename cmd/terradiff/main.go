@@ -4,9 +4,11 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
+	"github.com/MVidicek/terradiff/internal/cache"
 	"github.com/MVidicek/terradiff/internal/diff"
 	"github.com/MVidicek/terradiff/internal/output"
 	"github.com/MVidicek/terradiff/internal/reader"
@@ -40,6 +42,7 @@ func diffCmd() *cobra.Command {
 		threshold    float64
 		outputFile   string
 		noColor      bool
+		noCache      bool
 	)
 
 	cmd := &cobra.Command{
@@ -50,22 +53,24 @@ func diffCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			pathA, pathB := args[0], args[1]
 
-			readerA, err := reader.ForPath(pathA)
-			if err != nil {
-				return fmt.Errorf("cannot read %s: %w", pathA, err)
-			}
-			readerB, err := reader.ForPath(pathB)
-			if err != nil {
-				return fmt.Errorf("cannot read %s: %w", pathB, err)
+			// Open the feature cache unless disabled.
+			var store *cache.Store
+			if !noCache {
+				home, _ := os.UserHomeDir()
+				dbPath := filepath.Join(home, ".terradiff", "cache.db")
+				store, _ = cache.New(dbPath)
+				if store != nil {
+					defer store.Close()
+				}
 			}
 
-			featuresA, err := readerA.ReadFeatures(pathA)
+			featuresA, err := readFeatures(pathA, store)
 			if err != nil {
-				return fmt.Errorf("reading %s: %w", pathA, err)
+				return err
 			}
-			featuresB, err := readerB.ReadFeatures(pathB)
+			featuresB, err := readFeatures(pathB, store)
 			if err != nil {
-				return fmt.Errorf("reading %s: %w", pathB, err)
+				return err
 			}
 
 			strategy, err := matchingStrategy(matchBy, matchField, threshold)
@@ -102,6 +107,7 @@ func diffCmd() *cobra.Command {
 	cmd.Flags().Float64VarP(&threshold, "threshold", "t", 100.0, "max distance in meters for spatial matching")
 	cmd.Flags().StringVarP(&outputFile, "output", "o", "", "write output to file instead of stdout")
 	cmd.Flags().BoolVar(&noColor, "no-color", false, "disable colored output")
+	cmd.Flags().BoolVar(&noCache, "no-cache", false, "disable caching of parsed features")
 
 	return cmd
 }
@@ -202,4 +208,29 @@ func outputFormatter(format, outputFile string, noColor bool) (output.Formatter,
 	default:
 		return nil, fmt.Errorf("unknown output format: %s (expected table, json, or html)", format)
 	}
+}
+
+// readFeatures reads features from a file, using the cache when available.
+func readFeatures(path string, store *cache.Store) ([]reader.Feature, error) {
+	if store != nil {
+		if cached, err := store.Get(path); err == nil && cached != nil {
+			return cached, nil
+		}
+	}
+
+	r, err := reader.ForPath(path)
+	if err != nil {
+		return nil, fmt.Errorf("cannot read %s: %w", path, err)
+	}
+
+	features, err := r.ReadFeatures(path)
+	if err != nil {
+		return nil, fmt.Errorf("reading %s: %w", path, err)
+	}
+
+	if store != nil {
+		_ = store.Put(path, features)
+	}
+
+	return features, nil
 }
