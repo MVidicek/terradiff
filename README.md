@@ -1,5 +1,9 @@
 # terradiff
 
+[![CI](https://github.com/MVidicek/terradiff/actions/workflows/ci.yml/badge.svg)](https://github.com/MVidicek/terradiff/actions/workflows/ci.yml)
+[![Go 1.19+](https://img.shields.io/badge/Go-1.19+-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 `git diff` for geospatial data. Compare GeoJSON, GeoPackage, and Shapefiles visually.
 
 ```
@@ -32,7 +36,7 @@ Geospatial Diff Summary
 
 ## Install
 
-**Go install:**
+**Go install** (requires Go 1.19+)**:**
 ```bash
 go install github.com/MVidicek/terradiff/cmd/terradiff@latest
 ```
@@ -99,6 +103,21 @@ Click any feature to inspect its properties and see exactly what changed.
 | ID       | `--match-by id` | Matches features with the same value in `--match-field`     |
 | Spatial  | `--match-by spatial` | Pairs each feature with the nearest centroid within `--threshold` meters |
 | Hybrid   | `--match-by hybrid`  | Tries ID first, then spatial for unmatched features (default) |
+
+## Architecture
+
+terradiff is a single Go binary with an embedded React frontend. The CLI reads geospatial files through format-specific readers (`internal/reader`), matches features using pluggable strategies (`internal/diff`), and outputs results via formatters (`internal/output`). The web viewer is a React + MapLibre GL app that gets compiled into the Go binary with `go:embed` — no separate process needed. Parsed features are cached in a local SQLite database so repeated diffs against the same file skip the parsing step.
+
+```
+cmd/terradiff/       CLI entry point (Cobra)
+internal/
+  reader/            Format readers (GeoJSON, GeoPackage, Shapefile)
+  diff/              Engine, matchers, geometry math
+  output/            Formatters (terminal, JSON, HTML)
+  cache/             SQLite feature cache
+  server/            HTTP server + embedded React build
+web/                 React + MapLibre GL viewer source
+```
 
 ## Alternatives
 
