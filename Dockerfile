@@ -1,6 +1,6 @@
 FROM golang:1.19-alpine AS builder
 
-RUN apk add --no-cache git gcc musl-dev
+RUN apk add --no-cache git
 
 WORKDIR /build
 
@@ -9,7 +9,7 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=1 go build -ldflags="-s -w -X main.Version=$(git describe --tags --always)" \
+RUN CGO_ENABLED=0 go build -ldflags="-s -w -X main.Version=$(git describe --tags --always)" \
     -o /build/terradiff ./cmd/terradiff
 
 # ---
